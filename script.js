@@ -13,14 +13,33 @@ let userSettings = loadUserSettings();
 function loadUserSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-    return { ...DEFAULT_SETTINGS, ...(saved || {}) };
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+      return { ...DEFAULT_SETTINGS };
+    }
+
+    const readNumber = (value, fallback, min, max) => {
+      const number = Number(value);
+      return Number.isFinite(number)
+        ? Math.max(min, Math.min(max, number))
+        : fallback;
+    };
+
+    return {
+      brightness: readNumber(saved.brightness, DEFAULT_SETTINGS.brightness, 50, 125),
+      musicVol: readNumber(saved.musicVol, DEFAULT_SETTINGS.musicVol, 0, 100),
+      sfxVol: readNumber(saved.sfxVol, DEFAULT_SETTINGS.sfxVol, 0, 100)
+    };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
 }
 
 function saveUserSettings() {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
+  } catch {
+    // The game remains playable when browser storage is disabled or full.
+  }
 }
 
 /* =========================================================
