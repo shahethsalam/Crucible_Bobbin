@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[G1670] Crucible Bobbin — Neon Foundry Arcade</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="ember-bg"></canvas>
+
+<!-- Moving background glow orbs & spinning gears -->
+<div class="bg-decor" aria-hidden="true">
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+  <div class="floating-gear gear-1">⚙️</div>
+  <div class="floating-gear gear-2">⚙️</div>
+  <div class="floating-gear gear-3">🔥</div>
+</div>
+<div class="furnace-vignette"></div>
+
+<!-- =========================================================
+     FLOATING BRIGHTNESS & AUDIO ADJUST WIDGET (ALL SCREENS)
+     ========================================================= -->
+<div class="settings-dock">
+  <button class="btn btn-sm settings-fab" id="settings-toggle-btn" onclick="toggleSettingsPanel()" title="Adjust Brightness & Sound">
+    ☀️ Brightness &amp; 🎵 Audio
+  </button>
+
+  <div class="settings-popover" id="settings-panel">
+    <div class="settings-header">
+      <span>⚙️ Display &amp; Audio</span>
+      <button class="settings-close" onclick="toggleSettingsPanel(false)" aria-label="Close">✕</button>
+    </div>
+
+    <!-- Brightness Control -->
+    <div class="control-row">
+      <div class="control-label">
+        <span>☀️ Brightness</span>
+        <strong id="val-brightness">85%</strong>
+      </div>
+      <div class="control-inputs">
+        <button class="mini-adj-btn" onclick="stepBrightness(-10)" title="Decrease Brightness">−</button>
+        <input type="range" id="slider-brightness" min="50" max="125" step="5" value="85" oninput="setBrightness(this.value)">
+        <button class="mini-adj-btn" onclick="stepBrightness(10)" title="Increase Brightness">+</button>
+      </div>
+    </div>
+
+    <!-- Music Volume Control -->
+    <div class="control-row">
+      <div class="control-label">
+        <span>🎵 Music Volume</span>
+        <strong id="val-music">65%</strong>
+      </div>
+      <div class="control-inputs">
+        <button class="mini-adj-btn" onclick="stepMusicVol(-10)" title="Decrease Music">−</button>
+        <input type="range" id="slider-music" min="0" max="100" step="5" value="65" oninput="setMusicVolume(this.value)">
+        <button class="mini-adj-btn" onclick="stepMusicVol(10)" title="Increase Music">+</button>
+      </div>
+    </div>
+
+    <!-- SFX Volume Control -->
+    <div class="control-row">
+      <div class="control-label">
+        <span>🔊 Sound Effects</span>
+        <strong id="val-sfx">75%</strong>
+      </div>
+      <div class="control-inputs">
+        <button class="mini-adj-btn" onclick="stepSfxVol(-10)" title="Decrease SFX">−</button>
+        <input type="range" id="slider-sfx" min="0" max="100" step="5" value="75" oninput="setSfxVolume(this.value)">
+        <button class="mini-adj-btn" onclick="stepSfxVol(10)" title="Increase SFX">+</button>
+      </div>
+    </div>
+
+    <div class="settings-footer">
+      <button class="btn btn-sm" onclick="toggleMusic()" id="panel-music-btn">🎵 Mute Music</button>
+      <button class="btn btn-sm" onclick="resetDisplayAudio()">↺ Default</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     SCREEN 1: LOGIN / OPERATOR REGISTRATION
+     ========================================================= -->
+<section id="login-screen" class="screen active">
+  <div class="login-stage">
+    <div class="mascot-pill">
+      <span class="mascot-bob">🧵</span>
+      <span>LIVE FOUNDRY ARCADE</span>
+      <span class="mascot-bob delay">🔥</span>
+    </div>
+
+    <div class="terminal-wrap">
+      <div class="terminal-card">
+        <div class="brand-badge">⚡ SMELTER HALL ACCESS // [G1670]</div>
+        <h1 class="terminal-title">CRUCIBLE BOBBIN</h1>
+        <p class="terminal-sub">
+          Wind glowing molten thread around cheeky bobbins, spin 45° neon mirrors, ride mint wind tunnels &amp; dodge grumpy slag crusts!
+        </p>
+
+        <div class="tab-row">
+          <button class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')">Operator Login</button>
+          <button class="tab-btn" id="tab-register" onclick="switchAuthTab('register')">Register New</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+          <div class="form-group">
+            <label for="op-name">Operator Callsign</label>
+            <input type="text" id="op-name" class="form-input" placeholder="e.g. FORGE_BOSS" maxlength="18" required>
+          </div>
+          <div class="form-group">
+            <label for="op-pass">Passcode</label>
+            <input type="password" id="op-pass" class="form-input" placeholder="Enter passcode (min 3 chars)" maxlength="24" required>
+          </div>
+          <div id="auth-msg" class="auth-msg"></div>
+          <button type="submit" class="btn btn-primary btn-glow-fire" style="width:100%;" id="auth-submit-btn">
+            🔥 Enter Foundry Hall
+          </button>
+        </form>
+
+        <div class="divider">or jump right in</div>
+
+        <button class="btn btn-neon-purple" style="width:100%;" onclick="quickDemoLogin()">
+          ⚡ Quick Demo Operator
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SCREEN 2: FOUNDRY HUB / 10-PHASE MISSION MAP
+     ========================================================= -->
+<section id="hub-screen" class="screen">
+  <div class="hub-container">
+    <div class="top-bar">
+      <div class="operator-pill">
+        <div class="avatar-hex" id="hub-avatar">F</div>
+        <div>
+          <div style="font-weight:900; font-size:1.05rem;" id="hub-op-name">OPERATOR</div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">Neon Smelting Strategy Division</div>
+        </div>
+      </div>
+
+      <div class="stat-chips">
+        <div class="chip chip-glow">★ <span id="hub-stars">0</span> / 30</div>
+        <div class="chip chip-cyan">SCORE: <span id="hub-score">0</span></div>
+        <button class="btn btn-sm" onclick="toggleSettingsPanel()">☀️ Adjust</button>
+        <button class="btn btn-sm" onclick="toggleMusic()" id="hub-music-btn">🎵 Music: ON</button>
+        <button class="btn btn-sm" onclick="toggleSound()" id="hub-sound-btn">🔊 SFX: ON</button>
+        <button class="btn btn-sm" onclick="openHowToPlay()">❓ How to Play</button>
+        <button class="btn btn-sm" onclick="logoutOperator()">Logout</button>
+      </div>
+    </div>
+
+    <div class="hub-header">
+      <div>
+        <h2 class="section-heading">Foundry Seam Blueprints (10 Phases)</h2>
+        <p style="font-size:0.86rem; color:var(--text-muted);">Complete each glowing seam before your spool runs dry to unlock the next hall!</p>
+      </div>
+      <label class="unlock-toggle">
+        <input type="checkbox" id="unlock-all-toggle" onchange="renderHub()"> Unlock All Phases (Preview)
+      </label>
+    </div>
+
+    <div class="phase-grid" id="phase-grid"></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SCREEN 3: GAMEPLAY SCREEN
+     ========================================================= -->
+<section id="game-screen" class="screen">
+  <div class="game-shell">
+    <div class="hud-bar">
+      <div class="hud-title-block">
+        <h2 id="hud-phase-title">Phase 1: Ignition Seam</h2>
+        <small id="hud-bobbins">Bobbins Wound: 0 / 2</small>
+      </div>
+
+      <div class="spool-meter-wrap">
+        <div class="spool-label-row">
+          <span style="color:var(--neon-gold); font-weight:800;">🔥 SPOOL THREAD</span>
+          <span id="hud-spool-text">10.0m / 10.0m</span>
+        </div>
+        <div class="spool-track">
+          <div class="spool-fill" id="hud-spool-fill" style="width:100%;"></div>
+        </div>
+      </div>
+
+      <div class="hud-right-stats">
+        <div class="chip chip-cyan">Switch: <span id="hud-switch-deg">+0°</span></div>
+        <div class="chip">Moves: <span id="hud-moves">0</span></div>
+      </div>
+    </div>
+
+    <div class="briefing-bar">
+      <span id="hud-briefing">Aim with mouse or keys and click to wind molten thread onto glowing target bobbins.</span>
+      <span id="hud-hint-text" style="color:var(--neon-gold); font-weight:800; font-family:var(--font-mono);"></span>
+    </div>
+
+    <div class="canvas-stage" id="canvas-stage">
+      <canvas id="game-canvas"></canvas>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-cyan btn-glow-cyan" onclick="toggleMirrorSwitch()" title="Spacebar">
+        🔄 SPIN MIRRORS (+45°) [Space]
+      </button>
+      <button class="btn btn-sm" onclick="undoMove()" title="Z">↩ Undo [Z]</button>
+      <button class="btn btn-sm" onclick="resetPhase()" title="R">⟳ Reset [R]</button>
+      <button class="btn btn-sm" onclick="showHint()" title="H">💡 Hint [H]</button>
+      <button class="btn btn-sm" onclick="toggleSettingsPanel()">☀️ / 🎵 Adjust</button>
+      <button class="btn btn-sm" onclick="toggleMusic()" id="game-music-btn">🎵 Music</button>
+      <button class="btn btn-sm" onclick="toggleSound()" id="game-sound-btn">🔊 SFX</button>
+      <button class="btn btn-sm" onclick="returnToHub()">🗺 Phase Map</button>
+    </div>
+
+    <div class="legend-bar">
+      <span class="legend-item"><span class="dot" style="background:#ffd166; color:#ffd166;"></span> Cheeky Bobbins</span>
+      <span class="legend-item"><span class="dot" style="background:#ff4ecd; color:#ff4ecd;"></span> 45° Neon Mirror</span>
+      <span class="legend-item"><span class="dot" style="background:#00f5d4; color:#00f5d4;"></span> Mint Tailwind (0.5x)</span>
+      <span class="legend-item"><span class="dot" style="background:#ff5c8a; color:#ff5c8a;"></span> Headwind (1.5x)</span>
+      <span class="legend-item"><span class="dot" style="background:#7c6fa8; color:#7c6fa8;"></span> Grumpy Slag Crust</span>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     MODALS
+     ========================================================= -->
+<div class="modal-backdrop" id="result-modal">
+  <div class="modal-box">
+    <h3 id="res-title">Seam Pattern Complete!</h3>
+    <div id="res-stars" class="res-stars">★★★</div>
+    <p id="res-desc">Spool remaining: 3.0m</p>
+    <div class="modal-actions" id="res-actions"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="how-modal">
+  <div class="modal-box" style="max-width:540px;">
+    <h3>How to Play Crucible Bobbin</h3>
+    <ul class="how-list">
+      <li><strong>1. Wind Molten Thread:</strong> Aim in 8 directions with your mouse (or keys) and click to zip molten thread onto waiting smiley bobbins!</li>
+      <li><strong>2. 45° Neon Mirrors:</strong> Press <strong>Space</strong> or click <strong>Spin Mirrors (+45°)</strong> to rotate all pink-cyan mirrors clockwise for free! Bounce around grumpy slag walls.</li>
+      <li><strong>3. Mint Wind Drafts:</strong> Zipping <em>with</em> glowing mint chevrons cuts spool cost in half (0.5x). Going against wind costs 1.5x.</li>
+      <li><strong>4. Sweating Cooling Slag:</strong> Numbered orange goo pools harden after each move—cross them before they turn into grumpy slag blocks!</li>
+    </ul>
+    <button class="btn btn-primary btn-glow-fire" onclick="closeModal('how-modal')">🔥 Let's Forge!</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
