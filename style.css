@@ -1116,3 +1116,50 @@ body {
   border-radius: 10px;
   border-left: 3.5px solid var(--neon-pink);
 }
+
+
+/* Responsive polish: keep the floating settings dock clear of small screens. */
+:focus-visible {
+  outline: 3px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .settings-dock {
+    right: 10px;
+    bottom: 10px;
+    gap: 7px;
+  }
+
+  .settings-fab {
+    padding: 9px 12px;
+    font-size: 0.76rem;
+  }
+
+  .settings-popover {
+    width: min(290px, calc(100vw - 20px));
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+  }
+
+  .terminal-card {
+    padding: 22px 18px;
+  }
+
+  .terminal-title {
+    font-size: clamp(1.65rem, 8vw, 2.2rem);
+  }
+
+  .action-bar .btn {
+    flex: 1 1 145px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
