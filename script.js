@@ -832,6 +832,8 @@ function startPhase(phaseId) {
     visualMirrorOffset: 0,
     coolingSlag: phase.coolingSlag.map(c => ({ ...c })),
     moves: 0,
+    combo: 0,
+    bestCombo: currentUser ? (currentUser.bestCombo || 0) : 0,
     history: [],
     ended: false
   };
@@ -876,6 +878,14 @@ function updateHUD() {
 
   document.getElementById('hud-switch-deg').textContent = `+${(state.switchState * 45) % 180}°`;
   document.getElementById('hud-moves').textContent = state.moves;
+  let comboEl = document.getElementById('hud-combo');
+  if (!comboEl) {
+    comboEl = document.createElement('div');
+    comboEl.id = 'hud-combo';
+    comboEl.className = 'chip chip-glow';
+    document.querySelector('.hud-right-stats').appendChild(comboEl);
+  }
+  comboEl.textContent = `COMBO x${state.combo} · BEST x${state.bestCombo}`;
   document.getElementById('hud-briefing').textContent = p.briefing;
 }
 
@@ -1018,7 +1028,8 @@ function executeWind(dir) {
     spoolRemaining: state.spoolRemaining,
     switchState: state.switchState,
     coolingSlag: state.coolingSlag.map(c => ({ ...c })),
-    moves: state.moves
+    moves: state.moves,
+    combo: state.combo
   });
 
   state.segments.push({ points: sim.points, cost: sim.totalCost });
@@ -1027,6 +1038,8 @@ function executeWind(dir) {
   const lastPt = sim.points[sim.points.length - 1];
   state.currentPos = { x: lastPt.x, y: lastPt.y };
   state.moves++;
+  state.combo++;
+  state.bestCombo = Math.max(state.bestCombo, state.combo);
   hintHighlightDir = null;
   document.getElementById('hud-hint-text').textContent = '';
 
@@ -1093,6 +1106,7 @@ function undoMove() {
   state.switchState = prev.switchState;
   state.coolingSlag = prev.coolingSlag;
   state.moves = prev.moves;
+  state.combo = prev.combo || 0;
   state.ended = false;
   closeModal('result-modal');
   SoundFX.switchClank();
@@ -1126,7 +1140,9 @@ function checkPhaseOutcome() {
     if (currentUser) {
       const prevStars = (currentUser.stars && currentUser.stars[p.id]) || 0;
       if (stars > prevStars) currentUser.stars[p.id] = stars;
-      currentUser.score = (currentUser.score || 0) + Math.round(500 * stars + state.spoolRemaining * 50);
+      currentUser.bestCombo = Math.max(currentUser.bestCombo || 0, state.bestCombo);
+      const comboBonus = state.combo * 75;
+      currentUser.score = (currentUser.score || 0) + Math.round(500 * stars + state.spoolRemaining * 50 + comboBonus);
       if (p.id >= (currentUser.unlocked || 1) && p.id < PHASES.length) {
         currentUser.unlocked = p.id + 1;
       }
