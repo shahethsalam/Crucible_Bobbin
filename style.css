@@ -1163,3 +1163,54 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Palette refresh: molten copper, deep plum and forge-turquoise. */
+:root {
+  --bg-deep: #120b19;
+  --bg-panel: rgba(32, 19, 39, .96);
+  --bg-card: #2a1932;
+  --border-glow: #65405f;
+  --neon-orange: #ff7849;
+  --neon-gold: #ffd166;
+  --neon-pink: #ff5d8f;
+  --neon-cyan: #55e6df;
+  --neon-mint: #7af0c5;
+  --neon-purple: #bd83ff;
+  --text-main: #fff5ec;
+  --text-muted: #c7b4c9;
+}
+
+body {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 120, 73, .2), transparent 38%),
+    radial-gradient(circle at 88% 82%, rgba(85, 230, 223, .14), transparent 42%),
+    linear-gradient(145deg, #120b19, #21112c 55%, #0d1722);
+}
+
+.terminal-wrap::before {
+  background: conic-gradient(from 0deg, #ff7849, #ffd166, #55e6df, #bd83ff, #ff5d8f, #ff7849);
+}
+
+.terminal-title,
+.section-heading {
+  background-image: linear-gradient(90deg, #fff0b3, #ffd166, #ff7849, #55e6df);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ff9b54, #f05b45 58%, #bd477f);
+  border-color: #ffe0a3;
+}
+
+.canvas-stage {
+  background: radial-gradient(circle at 50% 35%, #30203d, #100d20 78%);
+  border-color: #765276;
+}
+
+.spool-fill {
+  background: linear-gradient(90deg, #ff5d8f, #ff7849, #ffd166, #7af0c5, #55e6df);
+}
+
+.phase-card {
+  background: linear-gradient(150deg, #35213f, #1b142b 78%);
+}
