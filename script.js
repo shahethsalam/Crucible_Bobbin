@@ -1912,5 +1912,10 @@ function mainLoop(now) {
 
 window.onload = () => {
   applySettingsToUI();
+  const centerX = window.innerWidth / 2;
+  const centerY = Math.min(window.innerHeight * 0.42, 360);
+  ['#f5c451', '#ec4899', '#14e3c5', '#a855f7', '#ffffff'].forEach((color, index) => {
+    spawnUIEmbers(centerX + (index - 2) * 48, centerY, color, 28);
+  });
   requestAnimationFrame(mainLoop);
 };
