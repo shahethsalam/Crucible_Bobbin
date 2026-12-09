@@ -1228,3 +1228,8 @@ body {
     top: max(12px, env(safe-area-inset-top));
   }
 }
+
+
+#game-canvas {
+  touch-action: none;
+}
