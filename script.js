@@ -357,6 +357,12 @@ document.addEventListener('pointerdown', e => {
   }
 });
 
+// Press M to toggle the foundry soundtrack.
+window.addEventListener('keydown', event => {
+  const tag = event.target && event.target.tagName;
+  if (event.key.toLowerCase() === 'm' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) toggleMusic();
+});
+
 // Unlock audio on first click or key press
 let audioUnlocked = false;
 function unlockAudioOnce() {
