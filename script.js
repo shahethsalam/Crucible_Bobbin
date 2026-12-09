@@ -1237,6 +1237,10 @@ function closeModal(id) {
   document.getElementById(id).classList.remove('open');
 }
 
+document.getElementById('how-modal').addEventListener('click', event => {
+  if (event.target.id === 'how-modal') closeModal('how-modal');
+});
+
 /* =========================================================
    INPUT HANDLING (MOUSE, TOUCH, KEYBOARD)
    ========================================================= */
