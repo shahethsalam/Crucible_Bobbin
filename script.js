@@ -729,6 +729,7 @@ function handleAuthSubmit(e) {
   const pass = document.getElementById('op-pass').value.trim();
 
   if (name.length < 2) return setAuthMsg('Callsign must be at least 2 characters.');
+  if (!/^[A-Z0-9_-]+$/.test(name)) return setAuthMsg('Use only letters, numbers, underscores, or hyphens in your callsign.');
   if (pass.length < 3) return setAuthMsg('Passcode must be at least 3 characters.');
 
   const ops = loadAllOperators();
