@@ -365,8 +365,8 @@ window.addEventListener('keydown', event => {
     document.querySelectorAll('.modal-backdrop.open').forEach(modal => modal.classList.remove('open'));
   }
   const isEditing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
-  if (event.key === '?' && !isEditing) openHowToPlay();
-  if (event.key.toLowerCase() === 'm' && !isEditing) toggleMusic();
+  if (!event.ctrlKey && !event.altKey && !event.metaKey && event.key === '?' && !isEditing) openHowToPlay();
+  if (!event.ctrlKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'm' && !isEditing) toggleMusic();
 });
 
 // Unlock audio on first click or key press
