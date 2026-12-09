@@ -1227,7 +1227,10 @@ function openResultModal(title, starsStr, desc, actions) {
 }
 
 function openHowToPlay() {
-  document.getElementById('how-modal').classList.add('open');
+  const modal = document.getElementById('how-modal');
+  modal.classList.add('open');
+  const heading = modal.querySelector('h3');
+  if (heading) heading.focus();
 }
 
 function closeModal(id) {
