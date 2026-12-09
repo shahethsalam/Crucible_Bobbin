@@ -360,6 +360,10 @@ document.addEventListener('pointerdown', e => {
 // Press M to toggle the foundry soundtrack.
 window.addEventListener('keydown', event => {
   const tag = event.target && event.target.tagName;
+  if (event.key === 'Escape') {
+    document.getElementById('settings-panel').classList.remove('open');
+    document.querySelectorAll('.modal-backdrop.open').forEach(modal => modal.classList.remove('open'));
+  }
   if (event.key.toLowerCase() === 'm' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) toggleMusic();
 });
 
