@@ -1233,3 +1233,12 @@ body {
 #game-canvas {
   touch-action: none;
 }
+
+
+.phase-card.locked {
+  cursor: not-allowed;
+  filter: saturate(.55);
+}
+.phase-card.locked:focus-visible {
+  outline-color: var(--text-muted);
+}
