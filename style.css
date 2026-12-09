@@ -1214,3 +1214,17 @@ body {
 .phase-card {
   background: linear-gradient(150deg, #35213f, #1b142b 78%);
 }
+
+
+/* Keep floating controls clear of phone notches and gesture areas. */
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .settings-dock {
+    right: max(12px, env(safe-area-inset-right));
+    top: max(12px, env(safe-area-inset-top));
+  }
+}
